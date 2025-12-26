@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>College AI Chatbot</title>
+    <style>
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            background: #f4f6f9;
+            margin: 0;
+            padding: 0;
+        }
+
+        header {
+            background: #1e3a8a;
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 30px auto;
+            padding: 20px;
+        }
+
+        .card {
+            background: white;
+            padding: 20px;
+            margin-bottom: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+
+        h2 {
+            margin-top: 0;
+            color: #1e3a8a;
+        }
+
+        input[type="text"] {
+            width: 80%;
+            padding: 10px;
+            font-size: 16px;
+            border-radius: 6px;
+            border: 1px solid #ccc;
+        }
+
+        button {
+            padding: 10px 16px;
+            font-size: 15px;
+            background: #1e3a8a;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #163172;
+        }
+
+        pre {
+            background: #f1f5f9;
+            padding: 15px;
+            border-radius: 6px;
+            white-space: pre-wrap;
+            margin-top: 15px;
+        }
+
+        input[type="file"] {
+            margin-top: 10px;
+        }
+
+        footer {
+            text-align: center;
+            padding: 15px;
+            color: #666;
+            font-size: 14px;
+        }
+        .logo {
+            height: 80px;
+            margin-bottom: 10px;
+        }
+
+    </style>
+</head>
+<body>
+
+<header>
+    <img src="Logo-2-1024x440.png" alt="College Logo" class="logo">
+    <h1>College AI Chatbot</h1>
+    <p>Official Information Assistant</p>
+</header>
+
+
+<div class="container">
+
+    <!-- STUDENT CHAT -->
+    <div class="card">
+        <h2>👩‍🎓 Student Chat</h2>
+        <p>Ask questions related to college information.</p>
+
+        <input type="text" id="question" placeholder="Type your question here">
+        <button onclick="ask()">Ask</button>
+
+        <p><strong>Answer:</strong></p>
+        <pre id="answer">Waiting for your question...</pre>
+    </div>
+
+    <!-- TEACHER UPLOAD -->
+    <div class="card">
+        <h2>🧑‍🏫 Teacher Upload</h2>
+        <p>Upload official information to update the chatbot knowledge.</p>
+
+        <input type="file" id="fileInput">
+        <br><br>
+        <button onclick="upload()">Upload File</button>
+
+        <p id="uploadStatus"></p>
+    </div>
+
+</div>
+
+<!-- <footer>
+    © 2025 College AI Chatbot | Built using Gemini AI
+</footer> -->
+
+<script>
+async function ask() {
+    const question = document.getElementById("question").value;
+
+    if (!question.trim()) {
+        alert("Please enter a question");
+        return;
+    }
+
+    document.getElementById("answer").innerText = "Thinking...";
+
+    const response = await fetch("http://127.0.0.1:8000/chat", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({ question })
+    });
+
+    const data = await response.json();
+    document.getElementById("answer").innerText = data.answer;
+}
+
+async function upload() {
+    const fileInput = document.getElementById("fileInput");
+    const file = fileInput.files[0];
+
+    if (!file) {
+        alert("Please select a file first");
+        return;
+    }
+
+    const formData = new FormData();
+    formData.append("file", file);
+
+    document.getElementById("uploadStatus").innerText = "Uploading...";
+
+    const response = await fetch("http://127.0.0.1:8000/teacher/upload", {
+        method: "POST",
+        body: formData
+    });
+
+    const result = await response.json();
+    document.getElementById("uploadStatus").innerText = result.status;
+}
+</script>
+
+</body>
+</html>
